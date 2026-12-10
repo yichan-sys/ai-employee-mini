@@ -1,0 +1,26 @@
+{
+  "name": "ai-employee-mini",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Miniature AI-employee platform: job spec, tool loop, approvals, audit log, evals, deploy with rollback.",
+  "scripts": {
+    "start": "tsx src/server/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "e2e": "playwright test",
+    "screenshot": "SCREENSHOT=1 playwright test e2e/screenshot.spec.ts",
+    "eval": "tsx evals/run.ts",
+    "deploy": "bash scripts/deploy.sh",
+    "test:deploy": "bash scripts/deploy.test.sh"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
