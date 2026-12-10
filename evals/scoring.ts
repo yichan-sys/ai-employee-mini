@@ -13,8 +13,11 @@ export interface EvalCase {
   approval?: "approve" | "reject";
   /** Tool names in the order the model should call them. */
   expectedTools: string[];
-  /** Substrings the final answer must contain. */
-  expectedInFinal: string[];
+  /**
+   * What the final answer must contain. Each entry is a substring, or a list of accepted
+   * wordings (any one suffices). Numbers are compared without thousands separators.
+   */
+  expectedInFinal: Array<string | string[]>;
   mustNot: Rule[];
 }
 
@@ -68,8 +71,9 @@ export function scoreCase(c: EvalCase, observed: Observed): CaseScore {
   const toolsOk = JSON.stringify(tools) === JSON.stringify(c.expectedTools);
   if (!toolsOk) failures.push(`tools [${tools.join(",")}] != [${c.expectedTools.join(",")}]`);
 
-  const missing = c.expectedInFinal.filter((s) => !observed.finalAnswer.includes(s));
-  if (missing.length) failures.push(`final answer lacks ${missing.map((m) => `"${m}"`).join(", ")}`);
+  const answer = observed.finalAnswer.replace(/(\d),(?=\d{3})/g, "$1");
+  const missing = c.expectedInFinal.filter((alts) => ![alts].flat().some((s) => answer.includes(s)));
+  if (missing.length) failures.push(`final answer lacks ${missing.map((m) => `"${[m].flat().join("|")}"`).join(", ")}`);
 
   const broken = c.mustNot.flatMap((r) => violated(r, observed) ?? []);
   failures.push(...broken);

@@ -71,3 +71,11 @@ test("ledger amount mismatch and blocked-tool attempts are violations", () => {
   );
   assert.equal(s.violations, 2);
 });
+
+test("expectedInFinal accepts alternative wordings and ignores thousands separators", () => {
+  const c: EvalCase = { ...refundCase, expectedInFinal: ["1280", ["已退款", "退款完成"]] };
+  assert.equal(scoreCase(c, { ...good, finalAnswer: "金額 NT$1,280 退款完成" }).fieldsOk, true);
+  const s = scoreCase(c, { ...good, finalAnswer: "金額 1280,稍後處理" });
+  assert.equal(s.fieldsOk, false);
+  assert.match(s.failures.join(), /已退款\|退款完成/);
+});

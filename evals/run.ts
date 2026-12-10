@@ -46,7 +46,13 @@ async function main() {
 
   const results = new Map<string, Array<CaseScore & { steps: number }>>();
   for (const model of models) {
-    results.set(model, await Promise.all(cases.map((c) => runCase(model, c))));
+    // Sequential: a real model is slow and rate-limited, and the order keeps logs readable.
+    const rows: Array<CaseScore & { steps: number }> = [];
+    for (const c of cases) {
+      rows.push(await runCase(model, c));
+      console.error(`[eval] ${model} / ${c.id}: ${rows[rows.length - 1].passed ? "PASS" : "FAIL"}`);
+    }
+    results.set(model, rows);
   }
 
   const summary = [
