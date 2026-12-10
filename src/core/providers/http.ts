@@ -1,4 +1,4 @@
-/** Shared helpers for the real HTTP providers. Keys are read from env and never logged. */
+/** Shared helpers for the real HTTP provider. Keys are read from env and never logged. */
 
 export function requireEnv(name: string): string {
   const v = process.env[name];
@@ -31,11 +31,6 @@ export async function* sseJson(res: Response): AsyncIterable<any> {
     const data = line.slice(5).trim();
     if (data && data !== "[DONE]") yield JSON.parse(data);
   }
-}
-
-/** Yields the parsed JSON of each line of an NDJSON response. */
-export async function* ndjson(res: Response): AsyncIterable<any> {
-  for await (const line of lines(res)) if (line.trim()) yield JSON.parse(line);
 }
 
 export function parseArgs(json: string): Record<string, unknown> {

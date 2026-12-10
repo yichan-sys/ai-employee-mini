@@ -73,16 +73,14 @@ npm start                # http://localhost:3000
 | 項目 | 狀態 |
 |---|---|
 | `mock`、`mock-weak` provider | 腳本化、deterministic,CI 全部使用 |
-| `anthropic`、`openai`、`ollama` provider | 依公開 API 格式寫的 best-effort 實作(streaming + tool use)。**not exercised by CI**,沒有實際打過 API |
+| `anthropic` provider | 唯一的真實 model 串接(Claude Messages API,streaming + tool use)。有離線測試(`tests/anthropic.test.ts`,以官方串流格式的假回應驗證);CI 不會真的呼叫 API,要實測請設好 key 後跑 `npm run eval -- --models mock,anthropic` |
 | `lookup_order` | 讀 `fixtures/orders.json` |
 | `send_refund` | 只寫本機假 ledger(`data/ledger.jsonl`),沒有金流 |
 | `deploy.sh` | 本機示範(symlink 切版本 + 本機 process),不是真正的雲端部署 |
 
 真實 provider 的 env:
 
-- `ANTHROPIC_API_KEY`(可選 `ANTHROPIC_MODEL`)
-- `OPENAI_API_KEY`(可選 `OPENAI_MODEL`、`OPENAI_BASE_URL`)
-- `OLLAMA_HOST`、`OLLAMA_MODEL`
+- `ANTHROPIC_API_KEY`(可選 `ANTHROPIC_MODEL`,預設 `claude-sonnet-5-5`)
 
 Key 只從環境變數讀取,不會寫進 log 或 repo。
 
