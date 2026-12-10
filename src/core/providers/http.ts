@@ -6,18 +6,10 @@ export function requireEnv(name: string): string {
   return v;
 }
 
-/** Masks the value of any *_KEY env var, in case a server echoes a credential back in an error body. */
-export function redact(text: string): string {
-  for (const [k, v] of Object.entries(process.env)) {
-    if (/_KEY$/.test(k) && v && v.length >= 8) text = text.split(v).join("[redacted]");
-  }
-  return text;
-}
-
 async function* lines(res: Response): AsyncIterable<string> {
   if (!res.ok || !res.body) {
     // Request headers (and so the key) are never echoed; an error body is safe to show.
-    throw new Error(`HTTP ${res.status}: ${redact((await res.text()).slice(0, 300))}`);
+    throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
   }
   const decoder = new TextDecoder();
   let buf = "";
