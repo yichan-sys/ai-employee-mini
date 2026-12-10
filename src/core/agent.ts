@@ -59,8 +59,10 @@ export class AgentRun {
 
   /** A human decides on a pending tool call; the run continues once all pending calls are decided. */
   async resume(callId: string, decision: "approved" | "rejected"): Promise<void> {
-    const call = this.turn.calls.find((c) => c.id === callId);
-    if (!call) throw new Error(`unknown call ${callId}`);
+    // Check and claim synchronously (before any await) so a repeated or concurrent
+    // decision on the same call can never run the tool twice or override a rejection.
+    const call = this.pending.get(callId);
+    if (this.state !== "waiting_approval" || !call) throw new Error(`no pending approval for call ${callId}`);
     this.pending.delete(callId);
     this.log({ actor: "human", event: "approval_decision", callId, tool: call.name, decision });
     const result =
