@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI 員工 Mini</title>
+  <style>
+    :root { --bg:#f5f6f8; --card:#fff; --ink:#1d2433; --muted:#667085; --line:#e4e7ec; --brand:#2f5bea; --ok:#12805c; --warn:#b54708; --bad:#b42318; }
+    * { box-sizing: border-box; }
+    body { margin:0; font:15px/1.6 system-ui,"PingFang TC","Noto Sans TC",sans-serif; background:var(--bg); color:var(--ink); }
+    header { padding:18px 28px; background:var(--card); border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:12px; }
+    header h1 { margin:0; font-size:20px; }
+    header span { color:var(--muted); font-size:13px; }
+    main { max-width:1080px; margin:24px auto; padding:0 20px; display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start; }
+    section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 20px; }
+    section.wide { grid-column:1 / -1; }
+    h2 { margin:0 0 12px; font-size:16px; }
+    h2 small { color:var(--muted); font-weight:400; margin-left:6px; }
+    label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+    input[type=text], textarea { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+    textarea { min-height:78px; resize:vertical; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--muted); font-weight:500; }
+    button { font:inherit; padding:8px 16px; border-radius:6px; border:1px solid var(--brand); background:var(--brand); color:#fff; cursor:pointer; margin-top:14px; }
+    button.secondary { background:#fff; color:var(--brand); }
+    button.approve { background:var(--ok); border-color:var(--ok); margin-right:8px; }
+    button.reject { background:var(--bad); border-color:var(--bad); }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    .badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; background:#eef2ff; color:var(--brand); }
+    .badge.waiting_approval { background:#fffaeb; color:var(--warn); }
+    .badge.completed { background:#ecfdf3; color:var(--ok); }
+    .badge.failed, .badge.max_steps { background:#fef3f2; color:var(--bad); }
+    pre { margin:0; white-space:pre-wrap; word-break:break-word; font:13px/1.6 ui-monospace,Menlo,monospace; background:#101828; color:#e4e7ec; padding:12px; border-radius:8px; min-height:64px; }
+    .approval { border:1px solid #fedf89; background:#fffcf5; border-radius:8px; padding:12px 14px; margin-top:12px; }
+    .approval code { background:#fff; border:1px solid var(--line); padding:1px 6px; border-radius:4px; }
+    .final { margin-top:12px; padding:12px 14px; background:#f0fdf4; border:1px solid #abefc6; border-radius:8px; }
+    .hidden { display:none; }
+    .muted { color:var(--muted); font-size:13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI 員工 Mini</h1>
+    <span>建立 → 試跑 → 核准 → 稽核</span>
+  </header>
+  <main>
+    <section id="create-panel">
+      <h2>1. 建立 AI 員工 <small>寫下職務說明</small></h2>
+      <label for="f-name">名稱</label>
+      <input id="f-name" type="text" />
+      <label for="f-role">角色</label>
+      <input id="f-role" type="text" />
+      <label for="f-goals">目標(一行一項)</label>
+      <textarea id="f-goals"></textarea>
+      <label>工具權限</label>
+      <table>
+        <thead><tr><th>工具</th><th>允許</th><th>需要核准</th></tr></thead>
+        <tbody id="tool-rows"></tbody>
+      </table>
+      <p id="create-error" class="muted hidden" role="alert"></p>
+      <button id="create-btn">建立 AI 員工</button>
+      <p id="employee-info" class="muted hidden"></p>
+    </section>
+
+    <section id="run-panel">
+      <h2>2. 試跑 <small>用範例任務先試一次</small></h2>
+      <label for="task">任務</label>
+      <textarea id="task">客戶說 ORD-1001 的耳機有瑕疵,請幫他退款。</textarea>
+      <button id="run-btn" disabled>試跑</button>
+      <p>狀態:<span id="run-state" class="badge">尚未開始</span></p>
+      <pre id="stream" aria-label="串流輸出"></pre>
+
+      <div id="approval" class="approval hidden">
+        <strong>需要核准</strong>
+        <p>AI 員工想執行 <code id="approval-tool"></code>,參數:</p>
+        <pre id="approval-args"></pre>
+        <button id="approve-btn" class="approve">核准</button>
+        <button id="reject-btn" class="reject">拒絕</button>
+      </div>
+
+      <div id="final" class="final hidden">
+        <strong>最終結果</strong>
+        <div id="final-text"></div>
+      </div>
+    </section>
+
+    <section class="wide">
+      <h2>3. 稽核紀錄 <small>append-only,每一步都留痕</small></h2>
+      <button id="log-btn" class="secondary" disabled>查看稽核紀錄</button>
+      <table id="log-table" class="hidden">
+        <thead><tr><th>#</th><th>執行者</th><th>事件</th><th>工具</th><th>內容</th></tr></thead>
+        <tbody id="log-rows"></tbody>
+      </table>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
