@@ -92,7 +92,7 @@ node scripts/live-run.mjs                            # 走 HTTP server 的完整
 | `send_refund` | 只寫本機假 ledger(`data/ledger.jsonl`),沒有金流 |
 | `deploy.sh` | 本機示範(symlink 切版本 + 本機 process),不是真正的雲端部署 |
 
-專案本身不需要、也不讀取任何 API key。
+真實 model 是透過本機已登入的 Claude CLI 呼叫,所以不用另外設定 API key。
 
 ## Limitations
 
