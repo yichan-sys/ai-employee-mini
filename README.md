@@ -88,16 +88,11 @@ node scripts/live-run.mjs                            # 走 HTTP server 的完整
 |---|---|
 | `mock`、`mock-weak` provider | 腳本化、deterministic,CI 全部使用 |
 | `claude-cli` provider | 2026-12-10 已用本機登入的 Claude CLI 實測(model:`claude-haiku-4-5-20251001`):9 題 eval 與一次完整核准流程(`docs/live-run.md`)。離線單元測試只測 prompt 組裝與輸出解析;CI 不呼叫 CLI |
-| `anthropic` provider | Claude Messages API(streaming + tool use)。**只有離線測試**(`tests/anthropic.test.ts`,以官方串流格式的假回應驗證),沒有 key,從未實際呼叫過;要實測請設好 key 後跑 `npm run eval -- --models mock,anthropic` |
 | `lookup_order` | 讀 `fixtures/orders.json` |
 | `send_refund` | 只寫本機假 ledger(`data/ledger.jsonl`),沒有金流 |
 | `deploy.sh` | 本機示範(symlink 切版本 + 本機 process),不是真正的雲端部署 |
 
-真實 provider 的 env:
-
-- `ANTHROPIC_API_KEY`(可選 `ANTHROPIC_MODEL`,預設 `claude-sonnet-5-5`)
-
-Key 只從環境變數讀取,不會寫進 log 或 repo。
+專案本身不需要、也不讀取任何 API key。
 
 ## Limitations
 
